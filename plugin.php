@@ -1,25 +1,33 @@
 <?php
 /**
  * Plugin Name: Sheet Monkey's Contact Form 7 to Google Sheets
- * Plugin URI: https://github.com/levinunnink/wordpress-forms-to-google-sheets
+ * Plugin URI: https://sheetmonkey.io
  * Description: A <strong>simple</strong>, <strong>secure</strong> way to connect Contact Form 7 data to Google Sheets. Connect in one step. No codes required.
  * Author: Sheet Monkey
  * Author URI: https://sheetmonkey.io
- * Version: 1.0.2
- * License: GPL v2 - http://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+ * Version: 1.1.0
+ * Requires at least: 6.0
+ * Requires PHP: 7.4
+ * Requires Plugins: contact-form-7
+ * Text Domain: cf7-to-google-sheets
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 // Include utility functions
-require_once('lib/handler.php');
-require_once('lib/interface.php');
+require_once plugin_dir_path( __FILE__ ) . 'lib/handler.php';
+require_once plugin_dir_path( __FILE__ ) . 'lib/interface.php';
 
 /**
 * Create/Register menu items for the plugin.
 * @since 1.0
 */
 function sheetmonkey_register_menu_pages() {
-	add_submenu_page( 'wpcf7', 'Google Sheets 🐵',  'Google Sheets 🐵', 'edit_posts', 'sheetmonkey-config', 'sheetmonkey_info_page' );
+	add_submenu_page( 'wpcf7', 'Google Sheets 🐵', 'Google Sheets 🐵', 'edit_posts', 'sheetmonkey-config', 'sheetmonkey_info_page' );
 }
 
 /**
@@ -28,10 +36,10 @@ function sheetmonkey_register_menu_pages() {
 */
 function sheetmonkey_editor_panels( $panels ) {
 	if ( current_user_can( 'wpcf7_edit_contact_form' ) ) {
-		 $panels['sheet_monkey'] = array(
-				'title' => __( 'Google Sheets 🐵', 'contact-form-7' ),
-				'callback' => 'sheetmonkey__editor_panel_google_sheet'
-		 );
+		$panels['sheet_monkey'] = array(
+			'title'    => __( 'Google Sheets 🐵', 'cf7-to-google-sheets' ),
+			'callback' => 'sheetmonkey__editor_panel_google_sheet',
+		);
 	}
 	return $panels;
 }

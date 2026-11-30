@@ -5,6 +5,24 @@
  * @since		1.0
  */
 
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Adds the plugin's UTM parameters to an outbound Sheet Monkey link so signups
+ * from the plugin show up as their own channel. $placement names where the link sits.
+ * @since 1.1.0
+ */
+function sheetmonkey_link( $url, $placement ) {
+	return add_query_arg( array(
+		'utm_source'   => 'wordpress',
+		'utm_medium'   => 'plugin',
+		'utm_campaign' => 'cf7',
+		'utm_content'  => $placement,
+	), $url );
+}
+
 /**
  * Displays general information on the plugin.
  * @since 1.0
@@ -21,20 +39,20 @@
 				<h2 class="title">What is Sheet Monkey?</h2>
 				<div class="inside">
 					<p>
-						Sheet Monkey is a free service that connects your forms to Google Sheets. It handles the 
-						difficult work for you in a secure, scalable service so all you have to do to connect
+						Sheet Monkey is a service that connects your forms to Google Sheets. It handles the
+						difficult work for you in a secure, scalable service, so all you need to connect
 						your forms to Google Sheets is an account.
 					</p>
 					<p>
 						Connecting your forms to Google Sheets requires a free Sheet Monkey account.
 					</p>
 					<p>
-						<a href="https://dashboard.sheetmonkey.io?ref=wordpress" class="button" target='_blank'>Get Started</a> &nbsp;
-						<a href="https://sheetmonkey.io" target='_blank'>Learn More...</a>
+						<a href="<?php echo esc_url( sheetmonkey_link( 'https://dashboard.sheetmonkey.io/', 'info-page-get-started' ) ); ?>" class="button button-primary" target='_blank'>Get Started</a> &nbsp;
+						<a href="<?php echo esc_url( sheetmonkey_link( 'https://sheetmonkey.io/platforms/wordpress', 'info-page-learn-more' ) ); ?>" target='_blank'>Learn More...</a>
 					</p>
 				</div>
 			</div>
-			<img src="<?php echo plugin_dir_url(__FILE__) ?>/../../monkey.png" width="150" style="float: right" />
+			<img src="<?php echo esc_url( plugins_url( 'monkey.png', dirname( __FILE__ ) ) ); ?>" width="150" style="float: right" />
 		</div>
 		<div class="card">
 			<h2 class="title">Why this plugin?</h2>
@@ -51,6 +69,21 @@
 				</div>	
 		</div>
 		<div class="card">
+			<h2 class="title">Plans</h2>
+			<div class="inside">
+				<p>
+					The <strong>free plan</strong> includes 1 form and 100 submissions a month. Submissions over the limit are held, not lost,
+					and are sent to your sheet when you upgrade.
+				</p>
+				<p>
+					<strong>Pro</strong> ($79/year) adds unlimited forms and submissions, file uploads, email notifications and autoresponders.
+				</p>
+				<p>
+					<a href="<?php echo esc_url( sheetmonkey_link( 'https://dashboard.sheetmonkey.io/checkout', 'info-page-upgrade' ) ); ?>" target='_blank'>See plans and upgrade</a>
+				</p>
+			</div>
+		</div>
+		<div class="card">
 			<h2 class="title">Video guide</h2>
 			<iframe width="100%" height="315" src="https://www.youtube.com/embed/jdjexcjAhaU" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 		</div>
@@ -65,8 +98,7 @@
 * @since 1.0
 */
 function sheetmonkey__editor_panel_google_sheet( $post ) {
-	$form_id = sanitize_text_field( $_GET['post'] );
-	$form_data = get_post_meta( $form_id, 'sheet-monkey-settings' );
+	$form_action = sheetmonkey_get_form_action( $post->id() );
 ?>
 	<style>
 		.sm-form a {
@@ -86,7 +118,7 @@ function sheetmonkey__editor_panel_google_sheet( $post ) {
 						id="sheetmonkey-form-action" 
 						style="flex: 1"
 						placeholder="https://..."
-						value="<?php echo ( isset( $form_data[0]['form-action'] ) ) ? esc_attr( $form_data[0]['form-action'] ) : ''; ?>"
+						value="<?php echo esc_attr( $form_action ); ?>"
 					/>
 					<a href="#" class='sm-link' onClick="document.getElementById('sheetmonkey-form-action').value = ''; disableSMLinks();" style="text-decoration: none;">
 						<span class="dashicons dashicons-trash"></span>
@@ -98,15 +130,19 @@ function sheetmonkey__editor_panel_google_sheet( $post ) {
 					</a>
 				</div>
 				<div style="display: flex; align-items: center; gap: 10px;">
-					<a href="https://dashboard.sheetmonkey.io" target="_blank">
-						Get my form action URL 
+					<a href="<?php echo esc_url( sheetmonkey_link( 'https://dashboard.sheetmonkey.io/', 'editor-panel-get-url' ) ); ?>" target="_blank">
+						Get my form action URL
 						<span class="dashicons dashicons-external"></span>
 					</a>
-					<a href="https://docs.sheetmonkey.io/guides/contact-form-wordpress-plugin">
+					<a href="<?php echo esc_url( sheetmonkey_link( 'https://sheetmonkey.io/blog/how-to-submit-wordpress-contact-form-7-to-google-sheets', 'editor-panel-help' ) ); ?>" target="_blank">
 						<span class="dashicons dashicons-editor-help"></span>
 						Help
-					</a>	
+					</a>
 				</div>
+				<p class="description">
+					Free Sheet Monkey accounts include 100 submissions a month. File upload fields need a paid plan, with file uploads turned on for the form in Sheet Monkey.
+					<a href="<?php echo esc_url( sheetmonkey_link( 'https://dashboard.sheetmonkey.io/checkout', 'editor-panel-upgrade' ) ); ?>" target="_blank">See plans</a>
+				</p>
 			</fieldset>
 			<script>
 			const parseSMURL = (url) => {
@@ -118,14 +154,13 @@ function sheetmonkey__editor_panel_google_sheet( $post ) {
 			}
 			const enableSMLinks = (formId) => {
 				if(!formId) return disableSMLinks();
-				document.getElementById('sheet-monkey-settings').href = `https://dashboard.sheetmonkey.io/edit/${formId}`;
-				document.querySelectorAll('.sm-link').forEach(el => el.setAttribute('style', 'visibility: visibile'));
+				document.getElementById('sheet-monkey-settings').href = `https://dashboard.sheetmonkey.io/edit/${encodeURIComponent(formId)}?utm_source=wordpress&utm_medium=plugin&utm_campaign=cf7&utm_content=editor-panel-settings`;
+				document.querySelectorAll('.sm-link').forEach(el => el.setAttribute('style', 'visibility: visible'));
 			}
 			const disableSMLinks = () => {
 				document.querySelectorAll('.sm-link').forEach(el => el.setAttribute('style', 'visibility: hidden'));
 			}
-			document.getElementById('sheetmonkey-form-action').onkeyup = (event) => {
-				console.log('On change', event);
+			document.getElementById('sheetmonkey-form-action').oninput = (event) => {
 				const value = event.target.value;
 				const formId = parseSMURL(value);
 				if(formId) {
@@ -134,11 +169,8 @@ function sheetmonkey__editor_panel_google_sheet( $post ) {
 					disableSMLinks();
 				}
 			}
-			<?php if(isset( $form_data[0]['form-action'] )): ?>
-				enableSMLinks(parseSMURL('<?php echo esc_attr($form_data[0]['form-action']); ?>'));
-			<?php endif; ?>
+			enableSMLinks(parseSMURL(<?php echo wp_json_encode( $form_action ); ?>));
 		</script>
 	</div>
 <?php 
 }
-?>

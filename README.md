@@ -1,15 +1,32 @@
 # Sheet Monkey's Contact Form 7 to Google Sheets
 
-The simple and secure way to connect Contact Form 7 to Google Sheets.
+Send every Contact Form 7 submission to Google Sheets, with no Google keys stored in WordPress.
 
-## Description
+**Install:** [wordpress.org/plugins/cf7-to-google-sheets](https://wordpress.org/plugins/cf7-to-google-sheets/)
 
-Sheet Monkey is the easiest and most secure way to connect any form to Google Sheets and with this plugin it now works for Contact Form 7. As we looked at the options for connecting CF7 to Google Sheets, they all seemed too complicated and risky, storing sensitive Google Credentials in your WordPress database.
+## How it works
 
-We built this to be:
+1. Install and activate the plugin. Contact Form 7 is required.
+2. Sign in to the [Sheet Monkey dashboard](https://dashboard.sheetmonkey.io/?utm_source=github&utm_medium=readme&utm_campaign=cf7) with Google and create a form linked to your sheet.
+3. Copy the form URL (`https://api.sheetmonkey.io/form/...`).
+4. In WordPress, open your contact form, go to the **Google Sheets 🐵** tab, paste the URL and save.
 
-- *Simple*: It shouldn't take multiple steps to send your form data to Sheets. 
-- *Secure*: By handling the connection in Sheet Monkey's cloud and not on the WordPress host, you protect your Google credentials from hackers and malicious plugins. 
-- *No Adware:* The plugin shouldn't be constantly bugging you to upgrade.
+Each submission is posted to that URL after Contact Form 7 sends its email, and Sheet Monkey writes it to your sheet, creating a column for each field.
 
-To connect your form to Google Sheets, you just need to configure a form in Sheet Monkey and copy the  Sheet Monkey form URL to your form config screen in WordPress.
+- **Secure:** the form URL is the only setting stored in WordPress. Your Google connection lives in Sheet Monkey.
+- **Plans:** the free plan includes 1 form and 100 submissions a month. Pro ($79/year) adds unlimited submissions, file uploads, email notifications and autoresponders. See [pricing](https://sheetmonkey.io/pricing?utm_source=github&utm_medium=readme&utm_campaign=cf7).
+
+## Requirements
+
+- WordPress 6.0+ (tested up to 7.1)
+- PHP 7.4+
+- Contact Form 7
+
+## Development
+
+- `plugin.php`: plugin header, admin menu, CF7 editor panel and hooks
+- `lib/interface.php`: info page and the per-form settings panel
+- `lib/handler.php`: saves settings and forwards submissions
+- `uninstall.php`: removes the plugin's data
+
+Releases are published to WordPress.org from SVN (`https://plugins.svn.wordpress.org/cf7-to-google-sheets`). The version in `plugin.php` must match `Stable tag` in `readme.txt`.
